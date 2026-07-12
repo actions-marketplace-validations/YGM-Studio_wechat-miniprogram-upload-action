@@ -60,7 +60,6 @@ test('resolveProjectPath validates the project AppID', () => {
     fs.rmSync(workspace, { recursive: true, force: true })
   }
 })
-
 test('default metadata is stable and single line', () => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wechat-ci-test-'))
 
@@ -101,4 +100,3 @@ test('readInputs returns validated action inputs', () => {
     fs.rmSync(workspace, { recursive: true, force: true })
   }
 })
-
