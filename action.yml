@@ -1,0 +1,69 @@
+name: YGM WeChat Mini Program Upload
+description: Upload a built WeChat Mini Program with the official miniprogram-ci SDK.
+author: YGM Studio
+
+branding:
+  icon: upload-cloud
+  color: green
+
+inputs:
+  appid:
+    description: WeChat Mini Program AppID.
+    required: true
+  private-key:
+    description: Full content of the WeChat code upload private key.
+    required: true
+  project-path:
+    description: Directory containing project.config.json.
+    required: false
+    default: dist/wx
+  version:
+    description: Version to upload. Defaults to package.json version.
+    required: false
+    default: ""
+  description:
+    description: Version description shown in the WeChat admin console.
+    required: false
+    default: ""
+  robot:
+    description: WeChat CI robot number from 1 to 30.
+    required: false
+    default: "1"
+  setting:
+    description: JSON object passed to miniprogram-ci upload settings.
+    required: false
+    default: "{}"
+
+outputs:
+  version:
+    description: Uploaded version.
+    value: ${{ steps.upload.outputs.version }}
+  description:
+    description: Uploaded version description.
+    value: ${{ steps.upload.outputs.description }}
+  project-path:
+    description: Absolute path of the uploaded project.
+    value: ${{ steps.upload.outputs.project-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: 24
+    - name: Install action runtime
+      shell: bash
+      run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund --prefix "$GITHUB_ACTION_PATH"
+    - name: Upload WeChat Mini Program
+      id: upload
+      shell: bash
+      env:
+        INPUT_APPID: ${{ inputs.appid }}
+        INPUT_PRIVATE_KEY: ${{ inputs.private-key }}
+        INPUT_PROJECT_PATH: ${{ inputs.project-path }}
+        INPUT_VERSION: ${{ inputs.version }}
+        INPUT_DESCRIPTION: ${{ inputs.description }}
+        INPUT_ROBOT: ${{ inputs.robot }}
+        INPUT_SETTING: ${{ inputs.setting }}
+      run: node "$GITHUB_ACTION_PATH/src/index.cjs"
